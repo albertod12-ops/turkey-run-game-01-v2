@@ -211,6 +211,12 @@ function drawCone(ctx, w) {
   const chasing = f.mode === 'chase' || w.alert >= 1;
   const base = chasing ? '255,70,50' : '255,214,110';
   const alpha = chasing ? 0.52 : 0.44;
+  // Clip to the house: the cone must never leak into the dark margin
+  // below the floor (polish cycle 2 — stray edge lines at the bottom).
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(HOUSE.x, HOUSE.y, HOUSE.w, HOUSE.h);
+  ctx.clip();
   const grad = ctx.createRadialGradient(f.x, f.y, 10, f.x, f.y, CONE_RANGE);
   grad.addColorStop(0, `rgba(${base},${alpha})`);
   grad.addColorStop(1, `rgba(${base},0)`);
@@ -243,6 +249,7 @@ function drawCone(ctx, w) {
   ctx.moveTo(f.x, f.y);
   ctx.lineTo(f.x + Math.cos(f.dir + 0.66) * CONE_RANGE, f.y + Math.sin(f.dir + 0.66) * CONE_RANGE);
   ctx.stroke();
+  ctx.restore();
 }
 
 function drawFurniture(ctx, w) {
