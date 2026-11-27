@@ -89,13 +89,14 @@ export function stageShot(name, seed) {
     for (const k of w.keys) k.taken = true;
     w.endScore = 1480;
     w.endTime = 96;
-    // Turkey at the open back door, farmer far behind in the hallway.
-    w.turkey.x = 1224;
-    w.turkey.y = 176;
+    // Turkey clear of the fridge, still by the open back door;
+    // farmer visible bottom-left, outside the end card (polish cycle 1).
+    w.turkey.x = 1160;
+    w.turkey.y = 280;
     w.turkey.dir = 0;
-    w.farmer.x = 700;
-    w.farmer.y = 440;
-    w.farmer.dir = Math.PI;
+    w.farmer.x = 180;
+    w.farmer.y = 700;
+    w.farmer.dir = 0;
     w.farmer.mode = 'patrol';
     dressWorld(w);
     return w;

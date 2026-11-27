@@ -210,7 +210,7 @@ function drawCone(ctx, w) {
   const f = w.farmer;
   const chasing = f.mode === 'chase' || w.alert >= 1;
   const base = chasing ? '255,70,50' : '255,214,110';
-  const alpha = chasing ? 0.46 : 0.32;
+  const alpha = chasing ? 0.52 : 0.44;
   const grad = ctx.createRadialGradient(f.x, f.y, 10, f.x, f.y, CONE_RANGE);
   grad.addColorStop(0, `rgba(${base},${alpha})`);
   grad.addColorStop(1, `rgba(${base},0)`);
@@ -222,7 +222,7 @@ function drawCone(ctx, w) {
   ctx.fill();
   // Bright inner wedge so the cone reads even at contact-sheet size.
   const inner = ctx.createRadialGradient(f.x, f.y, 10, f.x, f.y, CONE_RANGE * 0.62);
-  inner.addColorStop(0, `rgba(${base},${chasing ? 0.4 : 0.28})`);
+  inner.addColorStop(0, `rgba(${base},${chasing ? 0.46 : 0.38})`);
   inner.addColorStop(1, `rgba(${base},0)`);
   ctx.fillStyle = inner;
   ctx.beginPath();
@@ -230,10 +230,18 @@ function drawCone(ctx, w) {
   ctx.arc(f.x, f.y, CONE_RANGE * 0.62, f.dir - 0.5, f.dir + 0.5);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = `rgba(${base},0.5)`;
-  ctx.lineWidth = 2;
+  // Full wedge outline (arc + both radial edges) so the cone shape reads
+  // on light tiles, not just its gradient.
+  ctx.strokeStyle = `rgba(${base},0.85)`;
+  ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.arc(f.x, f.y, CONE_RANGE, f.dir - 0.66, f.dir + 0.66);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(f.x, f.y);
+  ctx.lineTo(f.x + Math.cos(f.dir - 0.66) * CONE_RANGE, f.y + Math.sin(f.dir - 0.66) * CONE_RANGE);
+  ctx.moveTo(f.x, f.y);
+  ctx.lineTo(f.x + Math.cos(f.dir + 0.66) * CONE_RANGE, f.y + Math.sin(f.dir + 0.66) * CONE_RANGE);
   ctx.stroke();
 }
 
@@ -450,7 +458,7 @@ function drawPickups(ctx, w) {
     ctx.fill();
     ctx.fillStyle = '#2e7d32';
     ctx.fillRect(d.x - 2, d.y, 14, d.h);
-    text(ctx, 'EXIT', ESCAPE_SPOT.x, ESCAPE_SPOT.y - 40, '900 16px Trebuchet MS', '#7dff8a', 'center');
+    text(ctx, 'EXIT', ESCAPE_SPOT.x - 64, ESCAPE_SPOT.y + 64, '900 16px Trebuchet MS', '#7dff8a', 'center');
   } else {
     ctx.fillStyle = '#8a2a20';
     ctx.fillRect(d.x - 2, d.y, 14, d.h);
@@ -707,13 +715,13 @@ function drawHUD(ctx, w) {
     ctx.globalAlpha = Math.min(1, w.messageT);
     const mw = ctx.measureText(w.message).width + 44;
     ctx.fillStyle = 'rgba(46,28,14,0.92)';
-    rr(ctx, (VIEW_W - mw) / 2, 88, mw, 36, 18);
+    rr(ctx, (VIEW_W - mw) / 2, 112, mw, 36, 18);
     ctx.fill();
     ctx.strokeStyle = '#d9a441';
     ctx.lineWidth = 2;
-    rr(ctx, (VIEW_W - mw) / 2, 88, mw, 36, 18);
+    rr(ctx, (VIEW_W - mw) / 2, 112, mw, 36, 18);
     ctx.stroke();
-    text(ctx, w.message, VIEW_W / 2, 107, '900 17px Trebuchet MS', '#ffd94a', 'center');
+    text(ctx, w.message, VIEW_W / 2, 131, '900 17px Trebuchet MS', '#ffd94a', 'center');
     ctx.globalAlpha = 1;
   }
 }
@@ -786,6 +794,12 @@ export function drawScene(ctx, w) {
       { text: 'Thanksgiving is cancelled — for this turkey.' },
       { text: `SCORE ${w.endScore} · KEYS 3/3 · TIME ${Math.floor(w.endTime)}s · LIVES ${w.lives}` },
     ], 'PRESS SPACE TO SNEAK AGAIN');
+  }
+  // Actors on top of the end-screen dim: staged outside the card, they
+  // must read bright, never vanish behind it (polish cycle 1).
+  if (w.state === 'title' || w.state === 'escaped' || w.state === 'caught') {
+    drawFarmer(ctx, w);
+    drawTurkey(ctx, w);
   }
   // Patrol route hint dots, only on the title screen.
   if (w.state === 'title') {
