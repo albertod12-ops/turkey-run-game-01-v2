@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Turkey Heist — Kitchen Sneak</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #1c1006; height: 100%; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: 'Trebuchet MS', Verdana, sans-serif; color: #ffe9a8; }
+  #wrap { position: relative; width: min(1280px, 100vw); }
+  canvas { display: block; width: 100%; height: auto; background: #b98a4e; }
+  #bar { display: flex; justify-content: space-between; align-items: center;
+    width: 100%; padding: 6px 10px; box-sizing: border-box; font-size: 14px; }
+  #bar button { background: #a83c2a; color: #fff; border: none; border-radius: 8px;
+    padding: 6px 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  #bar button:hover { background: #c0392b; }
+  #err { color: #ff8a7a; min-height: 18px; font-size: 13px; }
+</style>
+</head>
+<body>
+  <div id="wrap">
+    <canvas id="game" width="1280" height="768"></canvas>
+    <div id="bar">
+      <span>TURKEY HEIST — sneak the farmhouse, steal 3 keys, slip out the back door.</span>
+      <span><button id="mute">SOUND: ON (M)</button></span>
+    </div>
+    <div id="err"></div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
